@@ -13,6 +13,6 @@ if exist "data\chrome-profile" (
     echo Already clean!
 )
 echo ========================================================
-echo Ab browser me koi bhi Gmail ya Google account nahi bacha hai.
+echo No Gmail or Google account is currently saved in the browser.
 pause
 

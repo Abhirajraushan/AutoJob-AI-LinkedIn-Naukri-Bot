@@ -104,20 +104,44 @@ class AnswerMemory:
     def save(self):
         self.path.write_text(json.dumps([asdict(e) for e in self.entries], indent=2, ensure_ascii=False), encoding="utf-8")
 
+    @staticmethod
+    def _is_corrupted(question: str, answer: str) -> bool:
+        q = (question or "").strip().lower()
+        a = (answer or "").strip()
+        if not a:
+            return True
+        if a.lower() == q:
+            return True
+        if a.endswith("?"):
+            return True
+        # Corrupted gender entries have option text stored as the question or label
+        # (for example "Female" -> "I identify my gender as:").
+        if q in {"male", "female", "transgender"}:
+            if "gender" in a.lower() or "identify" in a.lower():
+                return True
+        if "gender" in q and a.lower() in {"male", "female", "transgender", "gender"}:
+            return False
+        return False
+
     def find(self, question: str) -> tuple[Entry | None, float]:
         best, best_score = None, 0.0
         for e in self.entries:
+            if self._is_corrupted(e.question, e.answer):
+                continue
             s = similarity(question, e.question)
             if s > best_score:
                 best, best_score = e, s
         return best, best_score
 
     def similar(self, question: str, k: int = 12) -> list[Entry]:
-        scored = sorted(self.entries, key=lambda e: similarity(question, e.question), reverse=True)
+        valid = [e for e in self.entries if not self._is_corrupted(e.question, e.answer)]
+        scored = sorted(valid, key=lambda e: similarity(question, e.question), reverse=True)
         return [e for e in scored[:k] if similarity(question, e.question) > 0.2]
 
     def add(self, question: str, answer: str, kind: str = "text", options: list[str] | None = None,
             source: str = "user"):
+        if self._is_corrupted(question, answer):
+            return
         now = datetime.now().isoformat(timespec="seconds")
         for e in self.entries:
             if keywords(e.question) == keywords(question):     # same question -> update in place

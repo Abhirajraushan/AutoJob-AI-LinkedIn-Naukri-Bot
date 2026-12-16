@@ -1,0 +1,82 @@
+sender:
+  full_name: Candidate Name
+  my_title: Software Developer
+  my_company: Your Organization
+  years: 1
+  notice_period_days: 30
+limits:
+  daily_cap: 15
+  per_company: 10
+  cooldown_days: 30
+  min_delay_sec: 35
+  max_delay_sec: 75
+  skip_if_already_chatted: true
+  skip_if_attach_fails: false
+tracks:
+  software_dev:
+    label: Software Development
+    default_role: Software Developer / Backend Engineer
+    resume_path: resume/resume.pdf
+    attachment_name: Resume_Software_Developer.pdf
+    skills: Go, Java (Spring Boot), Python, FastAPI, PostgreSQL, Docker & AWS
+    skills_short: Go, Java, Python & Spring Boot
+    highlight: scalable backend services and REST APIs
+  cybersecurity:
+    label: Cybersecurity
+    default_role: Cybersecurity / Security Engineer
+    resume_path: resume/resume.pdf
+    attachment_name: Resume_Cybersecurity.pdf
+    skills: Cybersecurity, OT/ICS Security, DLP, SIEM/SOC, Penetration Testing, Vulnerability Assessment & Incident Response
+    skills_short: Cybersecurity, OT/ICS, DLP & SIEM/SOC
+    highlight: threat detection, vulnerability assessment, and OT/ICS security
+templates:
+- id: tpl_peer_tech
+  name: 1. Peer Engineer Referral Ask
+  persona_affinity: peer_engineer
+  enabled: true
+  description: Polite, zero-fluff peer message with graceful out and attached resume.
+  body: Hi {first_name}, I noticed you're at {company} and wanted to check if there
+    are any open {role}{job_id_line} roles on your team or nearby. I work as a {my_title}
+    at {my_company} with {years_phrase} of experience in {skills_short}. I've attached
+    my resume here in case you'd be open to referring me. Totally understand if not,
+    and thanks either way!
+- id: tpl_leader_value
+  name: 2. Manager / Tech Lead Value Pitch
+  persona_affinity: leader_manager
+  enabled: true
+  description: Short, respectful value summary for managers & tech leads without pushiness.
+  body: Hello {first_name}, I'm exploring {role}{job_id_line} opportunities at {company}.
+    I'm currently a {my_title} at {my_company} ({years_phrase} experience in {skills_short},
+    working on {highlight}). Attached my resume here for quick context. If your team
+    happens to be hiring, I'd really appreciate a referral or a quick pointer. Thanks
+    for your time!
+- id: tpl_recruiter_direct
+  name: 3. Recruiter / HR Direct Match
+  persona_affinity: recruiter_hr
+  enabled: true
+  description: Crisp, scannable note for recruiters with stack, experience, and notice
+    period.
+  body: Hi {first_name}, thanks for connecting! I'm exploring {role}{job_id_line} openings
+    at {company}. I have {years_phrase} of experience as a {my_title} at {my_company}
+    ({skills_short}; {notice_label}). I've attached my resume here. If any current
+    role matches my profile, I'd be grateful to be considered. Thank you!
+- id: tpl_warm_reconnect
+  name: 4. Warm Reconnect & Soft Referral Ask
+  persona_affinity: other
+  enabled: true
+  description: Polite, low-pressure reconnection check-in for broad connections.
+  body: Hey {first_name}, hope things are going well at {company}. Since we're connected
+    here, I wanted to ask if {company} is currently hiring for {role}{job_id_line}
+    roles. I have {years_phrase} of experience in {skills_short} at {my_company} and
+    attached my resume here. Even pointing me to the right team would help a lot,
+    and no worries at all if not!
+- id: tpl_job_id_direct
+  name: 5. Direct Opportunity & Referral Ask
+  persona_affinity: any
+  enabled: true
+  description: Short, direct, courteous 4-line note when messaging multiple people
+    at one company.
+  body: Hi {first_name}, I'm interested in {role}{job_id_line} roles at {company}.
+    Currently working at {my_company} as a {my_title} ({years_phrase} in {skills_short}).
+    I've attached my resume here. If you're comfortable sharing a referral or letting
+    me know if your team has openings, I'd really appreciate it. Thanks!

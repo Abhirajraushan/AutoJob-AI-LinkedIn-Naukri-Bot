@@ -553,7 +553,7 @@ def parse_resume(file_path: Path) -> Dict[str, Any]:
     exp_years, exp_months, exp_label, exp_summary, is_fresher, current_company, current_title = calculate_experience(text)
 
     # 8. Target Role Suggestions
-    target_roles = suggest_roles(found_skills, exp_years)
+    target_roles = suggest_roles(found_skills, exp_years, text[:1000])
 
     return {
         "name": name,
@@ -576,21 +576,35 @@ def parse_resume(file_path: Path) -> Dict[str, Any]:
     }
 
 
-def suggest_roles(skills: set[str], exp_years: int) -> List[str]:
-    """Suggest tailored target job titles for search according to skills and experience tier."""
+def suggest_roles(skills: set[str], exp_years: int, text_head: str = "") -> List[str]:
+    """Suggest tailored target job titles for search according to skills, resume header, and experience tier."""
     skills_lower = {s.lower() for s in skills}
+    head_lower = (text_head or "").lower()
     roles = []
 
-    is_cyber = bool(skills_lower & {"cybersecurity", "penetration testing", "soc", "siem", "splunk", "wireshark", "ethical hacking", "vulnerability assessment"})
+    cyber_markers = {"cybersecurity", "cyber security", "penetration testing", "soc", "siem", "splunk",
+                     "wireshark", "ethical hacking", "vulnerability assessment", "incident response", "dlp", "ot/ics", "infosec"}
+    cyber_skill_hits = len(skills_lower & cyber_markers)
+    header_is_cyber = any(k in head_lower for k in ("cybersecurity", "cyber security", "infosec", "information security", "ot/ics", "dlp", "siem", "soc "))
+    is_cyber = cyber_skill_hits > 0 or header_is_cyber
     is_backend = bool(skills_lower & {"java", "golang", "go", "spring boot", "python", "fastapi", "django", "node.js", "microservices", "sql", "postgresql"})
     is_frontend = bool(skills_lower & {"react", "angular", "vue", "javascript", "typescript", "html", "css", "next.js", "tailwind css"})
     is_data = bool(skills_lower & {"machine learning", "deep learning", "data science", "nlp", "pandas", "numpy", "tensorflow", "pytorch", "power bi"})
 
     if is_cyber:
         if exp_years == 0:
-            roles.extend(["Cybersecurity Analyst", "Junior Security Analyst", "SOC Analyst", "Information Security Trainee"])
+            roles.extend([
+                "Cybersecurity Analyst", "Junior Security Analyst", "SOC Analyst",
+                "Information Security Trainee", "Junior Security Engineer", "Vulnerability Analyst"
+            ])
         else:
-            roles.extend(["Cybersecurity Analyst", "Security Engineer", "SOC Analyst", "Information Security Engineer"])
+            roles.extend([
+                "Cybersecurity Analyst", "Security Engineer", "SOC Analyst",
+                "Information Security Engineer", "Application Security Engineer", "Network Security Engineer"
+            ])
+        # When the resume is Cybersecurity-primary, do NOT mix in Full Stack / general Software Dev roles.
+        if header_is_cyber or cyber_skill_hits >= 2:
+            return roles[:6]
 
     if is_backend and is_frontend:
         if exp_years == 0:

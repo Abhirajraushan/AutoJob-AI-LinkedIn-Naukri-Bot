@@ -23,8 +23,10 @@
 * 🤖 **Autonomous Multi-Channel Dispatch**: Applies to dozens of relevant tech postings in minutes across LinkedIn and Naukri.
 * 📄 **Instant Resume Vectorization**: Drag-and-drop any `.pdf` or `.docx` resume; the NLP parser extracts skills, experience, and contact details in seconds.
 * 🎯 **Dynamic ATS Match Scoring**: Analyzes recruiter job descriptions and scores each role (0–100%) against candidate competencies.
-* 🧠 **Adaptive Screening Question Engine**: Automatically answers complex questions (CTC auto-scaling in LPA/INR, notice period, work authorization, relocation, tech stack experience).
-* ⚡ **Smart Fast-Skip**: Detects previously applied postings and closed requisitions instantly to avoid wasted applications.
+* 🧠 **Adaptive Screening Question Engine**: Automatically answers complex questions (CTC auto-scaling in LPA/INR, notice period, work authorization, relocation, tech stack experience) with strict `1–2 yr` experience capping and contact-field isolation.
+* 🛡️ **Smart Seniority & Domain Lock**: Automatically skips `Senior`, `Lead`, `Staff`, `Architect`, `3+ yr` JDs for early-career profiles, and keeps Cybersecurity resumes focused strictly on Security/SOC/InfoSec roles.
+* 🤝 **LinkedIn 1st-Degree Referral Hub (`/referrals`)**: Dedicated outreach portal to organize 5,000+ connections by company, filter out students, rotate 5 distinct referral message templates, and attach track-matched PDF resumes with per-company cooldowns & daily caps.
+* ⚡ **Smart Fast-Skip**: Detects previously applied postings, closed requisitions, and incomplete-apply rejections instantly.
 * 🖥️ **Modern Web Dashboard**: Real-time diagnostic console, candidate profile matrix, and live audit ledger running on `http://localhost:5000`.
 * 🛡️ **Zero Cloud Tracking**: All sessions, tokens, resumes, and databases stay **strictly on your local machine**.
 
@@ -84,6 +86,18 @@ Manage browser state and privacy controls:
 * **Session Persistence**: Explains the local Chrome profile sandbox structure.
 * **Purge Saved Browser Session & Cookies**: Easily reset stored cookies and login tokens if you wish to switch accounts or refresh authentication.
 * **Operational Protocols**: Details on NLP parsing, ATS matching rules, and form automation logic.
+
+---
+
+### 5. LinkedIn 1st-Degree Referral Hub (`/referrals`)
+Target your 1st-degree LinkedIn connections company-by-company with rotating referral templates and clean PDF attachments:
+
+![LinkedIn Referral Hub](docs/images/5_referral_hub.png)
+
+#### Features on this Screen:
+* **Company-Wise Connection Directory**: Import your LinkedIn `Connections.csv` (or sync connections), automatically exclude students (e.g., 2024–2028), and filter by **Software Development** vs **Cybersecurity** tracks or **Persona** (Peer Engineer, Manager/Lead, Recruiter).
+* **5-Template Per-Company Rotation**: Cycles across 5 distinct, respectful referral templates so multiple contacts at the same company never receive identical messages.
+* **Safe Execution Modes**: Preview batch plans first, run **Dry Run**, **Ask First** (approve each DM & CV), **Draft Mode**, or **Auto Send** with randomized human delays, 30-day cooldown deduplication, and strict daily caps.
 
 ---
 
@@ -261,29 +275,36 @@ AutoJob-AI is architected with strict privacy guarantees:
 
 ```
 ├── run_web.py                 # Web Dashboard Server (Aiohttp + WebSockets on port 5000)
+├── run_referrals.py           # Standalone Launcher for LinkedIn Referral Hub (/referrals)
 ├── setup.bat                  # 1-Click Automated Setup Wizard (Installs everything + launches)
 ├── start_ui.bat               # 1-Click Windows Launcher for Web Dashboard
+├── start_referrals.bat        # 1-Click Windows Launcher for Referral Hub
 ├── requirements.txt           # Python dependencies (Playwright, Aiohttp, PyPDF, etc.)
 ├── .gitignore                 # Strict privacy exclusion filters
 ├── docs/
-│   └── images/                # High-definition Web Dashboard UI screenshots
+│   └── images/                # Sanitized Web Dashboard & Referral Hub UI screenshots
 ├── config/
 │   ├── profile.example.yaml   # Template candidate profile config
+│   ├── referral_hub.example.yaml # Template Referral Hub config (local referral_hub.yaml ignored)
 │   ├── search.yaml            # Job search matrix, keyword queries, and daily limits
 │   ├── outreach.yaml          # LinkedIn networking & referral templates
 │   └── .env.example           # Environment template (Gemini / OpenAI API keys)
 ├── src/
 │   ├── config.py              # Configuration loader & fallback manager
-│   ├── runner.py              # Core application orchestrator & quota manager
+│   ├── runner.py              # Core application orchestrator, seniority & domain filters
 │   ├── core/
+│   │   ├── answer_engine.py   # Adaptive screening response engine & experience caps
 │   │   ├── forms.py           # Universal form scanner (captures constraints, min/max, radio)
-│   │   ├── review.py          # Adaptive screening response engine & precedence rules
+│   │   ├── memory.py          # Corruption-guarded answer memory store
+│   │   ├── review.py          # Screening review & precedence rules
 │   │   ├── matcher.py         # ATS resume-to-job description scoring engine
-│   │   └── browser.py         # Chromium session controller & human pacing
+│   │   └── browser.py         # Chromium/Edge session controller & human pacing
+│   ├── referrals/             # 1st-degree LinkedIn Referral Hub store, classifier, templates & DM sender
 │   ├── sites/
 │   │   ├── linkedin.py        # LinkedIn Easy Apply automation adapter
 │   │   └── naukri.py          # Naukri 1-Click & Chat application adapter
 │   └── web/                   # Web application server, REST APIs, and UI assets
+├── tests/                     # Unit tests for filters, answer engine, memory, and referrals
 └── data/                      # Local-only folder (Resumes, Sessions, SQLite DB) [IGNORED]
 ```
 

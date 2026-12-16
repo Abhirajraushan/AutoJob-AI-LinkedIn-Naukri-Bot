@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Raushonix Referral Hub — LinkedIn 5,000+ Connections &amp; Dual-Resume Outreach</title>
+  <link rel="stylesheet" href="/static/css/style.css?v=20261204">
+  <link rel="stylesheet" href="/static/css/referrals.css?v=20261204">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%2310b981%22 stroke-width=%222%22><path d=%22M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2%22/><circle cx=%229%22 cy=%227%22 r=%224%22/><path d=%22M23 21v-2a4 4 0 0 0-3-3.87%22/><path d=%22M16 3.13a4 4 0 0 1 0 7.75%22/></svg>">
+</head>
+<body>
+
+  <!-- ================= TOP NAVIGATION BAR ================= -->
+  <header class="app-navbar">
+    <div class="brand-wrapper">
+      <div class="brand-emblem" style="background: linear-gradient(135deg, #10b981 0%, #06b6d4 60%, #6366f1 100%);">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+          <circle cx="9" cy="7" r="4"></circle>
+          <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+          <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+        </svg>
+      </div>
+      <div class="brand-titles">
+        <div class="brand-logo-text">
+          <span>Referral Hub</span>
+          <span class="brand-tag" style="background: rgba(16,185,129,0.16); color:#6ee7b7; border-color: rgba(16,185,129,0.4);">LINKEDIN 1ST-DEGREE</span>
+        </div>
+        <div class="brand-subtitle-text">5-Template Company Rotation · Dual Resume (Software Dev &amp; Cybersecurity)</div>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <nav class="nav-pill-cluster">
+      <button class="nav-tab-btn active" data-tab="tab-campaign">🚀 Campaign Launchpad</button>
+      <button class="nav-tab-btn" data-tab="tab-connections">👥 Connections (<span id="nav-conn-count">0</span>)</button>
+      <button class="nav-tab-btn" data-tab="tab-templates">📝 5 Message Variants</button>
+      <button class="nav-tab-btn" data-tab="tab-resumes">📄 Dual Resumes &amp; Safety</button>
+      <button class="nav-tab-btn" data-tab="tab-ledger">📊 Referral Ledger</button>
+      <a href="/" class="nav-tab-btn" style="text-decoration: none; color: #94a3b8; border-left: 1px solid rgba(255,255,255,0.1); border-radius: 0 8px 8px 0;">← Auto-Apply</a>
+    </nav>
+
+    <!-- Status Badges -->
+    <div class="telemetry-tray">
+      <button id="btn-stop-top" class="btn-core btn-danger-rose" style="display: none; padding: 6px 14px; font-size: 12px; font-weight: 800;">
+        🛑 Stop Now
+      </button>
+      <button id="btn-linkedin-auth" class="chip-status chip-status-warning" style="cursor: pointer;">
+        <span class="dot-beacon"></span> <span id="lbl-linkedin-auth">LinkedIn: Checking...</span>
+      </button>
+      <div class="chip-status chip-status-neutral">
+        Today: <b id="lbl-sent-today" style="color:#34d399; margin: 0 3px;">0</b> / <span id="lbl-daily-cap">25</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="app-viewport">
+
+    <!-- HERO SUMMARY -->
+    <div class="ref-hero">
+      <div>
+        <div style="display: inline-flex; align-items: center; gap: 8px; margin-bottom: 6px;">
+          <span class="proprietary-pill" style="background: rgba(16,185,129,0.16); color: #6ee7b7; border-color: rgba(16,185,129,0.4);">1st-Degree Network Outreach</span>
+          <span style="font-size: 12px; color: var(--text-secondary);">Auto-rotates <b>5 distinct referral messages</b> per company &amp; attaches the matching PDF resume</span>
+        </div>
+        <h1 style="font-size: 22px; font-weight: 800; color: #fff; letter-spacing: -0.02em;">LinkedIn Connection Referral Automation</h1>
+        <p style="font-size: 12.5px; color: var(--text-secondary); max-width: 720px; margin-top: 3px;">
+          Target your 5,000+ connections company by company. When 10 connections work at the same company, each person receives a rotated template variant + either your <b>Software Developer</b> or <b>Cybersecurity</b> PDF resume.
+        </p>
+      </div>
+      <div class="ref-kpi-strip">
+        <div class="ref-kpi-card">
+          <div id="kpi-total-conn" class="val">0</div>
+          <div class="lbl">Connections</div>
+        </div>
+        <div class="ref-kpi-card">
+          <div id="kpi-total-comp" class="val" style="color: #60a5fa;">0</div>
+          <div class="lbl">Companies</div>
+        </div>
+        <div class="ref-kpi-card">
+          <div id="kpi-sw-pool" class="val" style="color: #38bdf8;">0</div>
+          <div class="lbl">Software Dev</div>
+        </div>
+        <div class="ref-kpi-card">
+          <div id="kpi-cy-pool" class="val" style="color: #fb7185;">0</div>
+          <div class="lbl">Cybersecurity</div>
+        </div>
+        <div class="ref-kpi-card">
+          <div id="kpi-total-sent" class="val" style="color: #a78bfa;">0</div>
+          <div class="lbl">Referrals Sent</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= TAB 1: CAMPAIGN LAUNCHPAD ================= -->
+    <section id="tab-campaign" class="tab-view active">
+
+      <!-- Live Telemetry & Browser Mirror Box -->
+      <div id="live-runner-panel" class="card-slate" style="margin-bottom: 22px; border-color: rgba(16, 185, 129, 0.32); display: none;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; flex-wrap: wrap; gap: 10px;">
+          <div style="display: flex; align-items: center; gap: 10px;">
+            <span class="chip-status chip-status-success"><span class="dot-beacon dot-beacon-pulse"></span> <span id="live-engine-status">RUNNING</span></span>
+            <span id="live-recipient-state" style="font-size: 13px; font-weight: 700; color: #f8fafc;">Initializing...</span>
+          </div>
+          <div style="display: flex; gap: 8px;">
+            <button id="btn-stop-campaign" class="btn-core btn-danger-rose" style="padding: 7px 14px; font-size: 12px;">🛑 Stop Campaign</button>
+          </div>
+        </div>
+
+        <!-- Pre-Send Interactive Approval Card (Ask Before Each DM) -->
+        <div id="approval-action-card" class="approval-card">
+          <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap;">
+            <div>
+              <div style="font-size: 13.5px; font-weight: 800; color: #6ee7b7;">
+                🙋 Before Sending — Confirm Message &amp; Resume (<span id="appr-progress">1/1</span>)
+              </div>
+              <div id="appr-person-meta" style="font-size: 12.5px; color: #f8fafc; margin-top: 2px;">
+                --
+              </div>
+            </div>
+            <span id="appr-tpl-badge" class="tpl-badge">Template</span>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+            <button type="button" id="appr-btn-sw" class="mode-pill is-active-emerald">
+              💻 Software Developer Resume<br>
+              <span id="appr-sw-file" style="font-size: 10px; font-weight: 500; opacity: 0.85;">Software_Developer_Resume.pdf</span>
+            </button>
+            <button type="button" id="appr-btn-cy" class="mode-pill">
+              🛡️ Cybersecurity Resume<br>
+              <span id="appr-cy-file" style="font-size: 10px; font-weight: 500; opacity: 0.85;">Cybersecurity_Resume.pdf</span>
+            </button>
+          </div>
+
+          <div>
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+              <label class="form-label-text" style="margin: 0;">Message to Send (You can edit before sending):</label>
+              <button type="button" id="appr-btn-reset-msg" class="btn-core btn-outline-slate" style="padding: 3px 9px; font-size: 10.5px;">↺ Match Text to Selected Resume</button>
+            </div>
+            <textarea id="appr-msg-textarea" class="input-control" rows="4" style="font-size: 12.5px; line-height: 1.5;"></textarea>
+          </div>
+
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+            <label style="display: flex; align-items: center; gap: 8px; font-size: 12px; color: #fde68a; cursor: pointer;">
+              <input type="checkbox" id="appr-chk-lock-resume" style="width: 16px; height: 16px; accent-color: #10b981;">
+              📌 Send this SAME resume to all remaining connections in this batch
+            </label>
+            <div style="display: flex; gap: 10px;">
+              <button id="appr-btn-send" class="btn-core" style="background: #10b981; color: #052e16; font-weight: 800; padding: 9px 18px;">✅ Approve &amp; Send DM</button>
+              <button id="appr-btn-skip" class="btn-core btn-outline-slate" style="padding: 9px 14px;">⏭️ Skip Person</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Draft Action Banner -->
+        <div id="draft-action-banner" class="draft-action-banner">
+          <div>
+            <div style="font-size: 13px; font-weight: 800; color: #fde68a;">✍️ Draft Ready in LinkedIn Browser!</div>
+            <div style="font-size: 12px; color: #fef3c7;">Verify the attached PDF &amp; message text in the open browser, then click Confirm Send or Skip.</div>
+          </div>
+          <div style="display: flex; gap: 10px;">
+            <button id="btn-draft-send" class="btn-core" style="background: #10b981; color: #052e16; font-weight: 800; padding: 8px 16px;">✅ Send &amp; Next</button>
+            <button id="btn-draft-skip" class="btn-core btn-outline-slate" style="padding: 8px 14px;">⏭️ Skip &amp; Next</button>
+          </div>
+        </div>
+
+        <div class="ref-grid-2">
+          <div>
+            <div style="background: rgba(8,12,26,0.85); border: 1px solid var(--border-subtle); border-radius: 10px; padding: 14px; margin-bottom: 12px;">
+              <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 8px;">
+                <div>
+                  <div id="live-rec-name" style="font-size: 16px; font-weight: 800; color: #fff;">--</div>
+                  <div id="live-rec-meta" style="font-size: 12px; color: #94a3b8; margin-top: 2px;">--</div>
+                </div>
+                <span id="live-rec-track" class="track-badge track-sw">--</span>
+              </div>
+              <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px;">
+                <span id="live-rec-tpl" class="tpl-badge">Template: --</span>
+                <span class="chip-status chip-status-neutral" style="font-size: 11px;">📎 <span id="live-rec-resume">--</span></span>
+              </div>
+              <div id="live-rec-msg" class="msg-preview-box" style="margin-top: 10px; max-height: 130px; overflow-y: auto;">--</div>
+            </div>
+
+            <div class="hud-stats-quad" style="margin-bottom: 12px;">
+              <div class="hud-stat-cell">
+                <div id="stat-proc" class="hud-stat-num" style="color: #60a5fa;">0/0</div>
+                <div class="hud-stat-label">Processed</div>
+              </div>
+              <div class="hud-stat-cell">
+                <div id="stat-sent" class="hud-stat-num" style="color: #34d399;">0</div>
+                <div class="hud-stat-label">Sent</div>
+              </div>
+              <div class="hud-stat-cell">
+                <div id="stat-skip" class="hud-stat-num" style="color: #fbbf24;">0</div>
+                <div class="hud-stat-label">Skipped</div>
+              </div>
+              <div class="hud-stat-cell">
+                <div id="stat-fail" class="hud-stat-num" style="color: #f87171;">0</div>
+                <div class="hud-stat-label">Failed</div>
+              </div>
+            </div>
+
+            <div id="ref-console" class="terminal-view-box" style="height: 170px;"></div>
+          </div>
+
+          <div class="browser-window-mockup" style="margin-bottom: 0;">
+            <div class="browser-mockup-header">
+              <div class="browser-traffic-lights">
+                <span class="traffic-light traffic-close"></span>
+                <span class="traffic-light traffic-min"></span>
+                <span class="traffic-light traffic-max"></span>
+              </div>
+              <div class="browser-address-bar">https://www.linkedin.com/messaging/</div>
+              <span class="chip-status chip-status-success" style="font-size: 10px; padding: 2px 8px;">LIVE MIRROR</span>
+            </div>
+            <div class="browser-screen-frame" style="min-height: 290px;">
+              <img id="ref-live-img" src="" alt="Live Browser Mirror" style="display: none;">
+              <div id="ref-live-placeholder" style="color: var(--text-tertiary); font-size: 12.5px; text-align: center; padding: 36px;">
+                Live LinkedIn browser screenshots appear here during Sync, Draft, and Auto-Send runs.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Campaign Builder Grid -->
+      <div class="ref-grid-2">
+
+        <!-- Left: Target Companies & Connection Filters -->
+        <div class="card-slate">
+          <div class="card-slate-header">
+            <div class="step-label-group">
+              <span class="step-badge" style="background: rgba(16,185,129,0.18); color: #34d399; border-color: rgba(16,185,129,0.4);">1</span>
+              <h2 class="card-slate-title">Select Companies &amp; Connections</h2>
+            </div>
+            <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+              <button id="btn-pick-5-companies" class="btn-core" style="padding: 4px 10px; font-size: 11px; background: rgba(16,185,129,0.2); border: 1px solid rgba(16,185,129,0.5); color: #6ee7b7; font-weight: 700;">✨ Pick 5 Different Companies</button>
+              <button id="btn-clear-selected-companies" class="btn-core btn-outline-slate" style="padding: 4px 10px; font-size: 11px;">Clear</button>
+            </div>
+          </div>
+
+          <div id="selected-urls-banner" style="display: none; padding: 9px 12px; margin-bottom: 12px; border-radius: 8px; background: rgba(99,102,241,0.16); border: 1px solid rgba(99,102,241,0.45); font-size: 12px; justify-content: space-between; align-items: center;">
+            <span>🎯 Targeting <b id="lbl-selected-urls-count">0</b> manually selected connection(s)</span>
+            <button id="btn-clear-selected-urls" class="btn-core btn-outline-slate" style="padding: 3px 8px; font-size: 11px;">Switch back to Company Filter</button>
+          </div>
+
+          <div class="form-field">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+              <label class="form-label-text" style="margin: 0;">Target Companies (Click chips, or leave empty for ALL pending companies):</label>
+              <span id="lbl-comp-selected-count" style="font-size: 11px; color: #34d399; font-weight: 700;">All Companies</span>
+            </div>
+            <input type="text" id="input-comp-chip-filter" class="input-control" placeholder="Filter company chips (e.g. Microsoft, Google, Cisco, TCS)..." style="margin-bottom: 8px;">
+            <div id="campaign-company-chips" class="company-chips-scroll">
+              <span style="font-size: 12px; color: var(--text-tertiary);">Import your Connections.csv or sync LinkedIn in the Connections tab to see your companies here.</span>
+            </div>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+            <div class="form-field">
+              <label class="form-label-text">Connection Track Filter:</label>
+              <select id="camp-track-filter" class="input-control">
+                <option value="all" selected>All Connections (Mixed Pool)</option>
+                <option value="software_dev">Software Dev Connections Only</option>
+                <option value="cybersecurity">Cybersecurity Connections Only</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label class="form-label-text">Connection Persona Filter:</label>
+              <select id="camp-persona-filter" class="input-control">
+                <option value="all" selected>All Personas (Balanced Mix)</option>
+                <option value="peer_engineer">Peer Engineers / Analysts</option>
+                <option value="leader_manager">Managers / Tech Leads / Directors</option>
+                <option value="recruiter_hr">Recruiters / HR / Talent Acquisition</option>
+              </select>
+            </div>
+          </div>
+
+          <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 4px;">
+            <label style="display: flex; align-items: center; gap: 9px; font-size: 12.5px; color: #e2e8f0; cursor: pointer;">
+              <input type="checkbox" id="camp-spread-companies" checked style="width: 17px; height: 17px; accent-color: #10b981;">
+              Spread evenly across selected companies (round-robin so 5 companies all get messages)
+            </label>
+            <label style="display: flex; align-items: center; gap: 9px; font-size: 12.5px; color: #e2e8f0; cursor: pointer;">
+              <input type="checkbox" id="camp-skip-contacted" checked style="width: 17px; height: 17px; accent-color: #10b981;">
+              Skip connections already messaged within cooldown window (prevents duplicate DMs)
+            </label>
+          </div>
+        </div>
+
+        <!-- Right: Dual Resume, 5-Template Rotation & Execution Controls -->
+        <div class="card-slate">
+          <div class="card-slate-header">
+            <div class="step-label-group">
+              <span class="step-badge" style="background: rgba(99,102,241,0.2); color: #818cf8; border-color: rgba(99,102,241,0.45);">2</span>
+              <h2 class="card-slate-title">Dual Resume, Rotation &amp; Dispatch</h2>
+            </div>
+          </div>
+
+          <div class="form-field">
+            <label class="form-label-text">Which Resume PDF Should Be Attached &amp; Sent?</label>
+            <div class="mode-pill-row" id="track-mode-pills">
+              <button type="button" class="mode-pill is-active-emerald" data-track-mode="auto">🧠 Auto-Match<br><span style="font-size: 10px; font-weight: 500; opacity: 0.85;">SW ↔ Cyber by role</span></button>
+              <button type="button" class="mode-pill" data-track-mode="software_dev">💻 Software Dev<br><span id="pill-sw-name" style="font-size: 10px; font-weight: 500; opacity: 0.85;">Backend PDF</span></button>
+              <button type="button" class="mode-pill" data-track-mode="cybersecurity">🛡️ Cybersecurity<br><span id="pill-cy-name" style="font-size: 10px; font-weight: 500; opacity: 0.85;">Security PDF</span></button>
+            </div>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1.4fr 1fr; gap: 12px;">
+            <div class="form-field">
+              <label class="form-label-text">Target Role (Optional Override):</label>
+              <input type="text" id="camp-role-override" class="input-control" placeholder="Leave blank = auto by track (Software Dev / Cyber)">
+            </div>
+            <div class="form-field">
+              <label class="form-label-text">Job ID (Optional):</label>
+              <input type="text" id="camp-job-id" class="input-control" placeholder="e.g. JR-10428">
+            </div>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
+            <div class="form-field">
+              <label class="form-label-text">Max People / Company: <b id="lbl-per-company" style="color: #34d399;">10</b></label>
+              <input type="range" id="camp-per-company" min="1" max="15" value="10" style="width: 100%; accent-color: #10b981;">
+              <div style="font-size: 10.5px; color: var(--text-tertiary);">Cycles across all 5 message variants when messaging multiple people at 1 company.</div>
+            </div>
+            <div class="form-field">
+              <label class="form-label-text">Batch Run Limit: <b id="lbl-batch-limit" style="color: #818cf8;">20</b></label>
+              <input type="range" id="camp-limit" min="1" max="50" value="20" style="width: 100%; accent-color: #6366f1;">
+              <div style="font-size: 10.5px; color: var(--text-tertiary);">Recommended: 15–30 LinkedIn DMs per day for account safety.</div>
+            </div>
+          </div>
+
+          <div class="form-field">
+            <label class="form-label-text">Execution Mode:</label>
+            <div class="mode-pill-row-4" id="exec-mode-pills">
+              <button type="button" class="mode-pill is-active" data-exec-mode="approval">🙋 Ask First<br><span style="font-size: 10px; font-weight: 500; opacity: 0.85;">Approve msg &amp; CV</span></button>
+              <button type="button" class="mode-pill" data-exec-mode="dry_run">🧪 Dry Run<br><span style="font-size: 10px; font-weight: 500; opacity: 0.85;">Preview &amp; simulate</span></button>
+              <button type="button" class="mode-pill" data-exec-mode="draft">✍️ Draft Mode<br><span style="font-size: 10px; font-weight: 500; opacity: 0.85;">Fill + PDF in chat</span></button>
+              <button type="button" class="mode-pill" data-exec-mode="auto">🚀 Auto Send<br><span style="font-size: 10px; font-weight: 500; opacity: 0.85;">DM + PDF + delay</span></button>
+            </div>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1.2fr; gap: 10px; margin-top: 8px;">
+            <button id="btn-preview-plan" class="btn-core btn-outline-slate" style="justify-content: center; padding: 11px;">
+              🔍 Preview Batch Plan
+            </button>
+            <button id="btn-launch-campaign" class="btn-core" style="justify-content: center; padding: 11px; background: linear-gradient(135deg, #10b981, #059669); color: #052e16; font-weight: 800;">
+              🚀 Launch Referral Campaign
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Batch Execution Preview Table -->
+      <div class="card-slate" style="margin-top: 22px;">
+        <div class="card-slate-header">
+          <div>
+            <h2 class="card-slate-title">📋 Planned Batch Queue (5-Template Per-Company Rotation Preview)</h2>
+            <p style="font-size: 12px; color: var(--text-tertiary); margin-top: 2px;">
+              Verify exactly which message variant (#1–#5) and which PDF resume (Software Dev vs Cybersecurity) each recipient will receive before sending.
+            </p>
+          </div>
+          <span id="preview-queue-count" class="chip-status chip-status-neutral">0 Queued</span>
+        </div>
+        <div class="ref-table-wrap">
+          <table class="ref-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Connection</th>
+                <th>Company</th>
+                <th>Persona</th>
+                <th>Resume Track &amp; PDF</th>
+                <th>Rotated Template</th>
+                <th>Personalized Referral Message</th>
+              </tr>
+            </thead>
+            <tbody id="preview-plan-tbody">
+              <tr><td colspan="7" style="text-align: center; color: var(--text-tertiary); padding: 28px;">Click <b>🔍 Preview Batch Plan</b> above to inspect the exact message &amp; resume assigned to each connection.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= TAB 2: 5,000+ CONNECTIONS DIRECTORY ================= -->
+    <section id="tab-connections" class="tab-view">
+
+      <!-- 3 Ingestion Cards -->
+      <div class="ref-grid-3" style="margin-bottom: 22px;">
+        <!-- CSV Import -->
+        <div class="card-slate">
+          <h3 style="font-size: 14.5px; font-weight: 800; color: #fff; margin-bottom: 6px;">1. Import LinkedIn Connections.csv</h3>
+          <p style="font-size: 11.5px; color: var(--text-secondary); margin-bottom: 8px;">
+            0% ban risk — export your official <b>5,000+</b> connections directly from LinkedIn (select <b>Connections</b> → Request archive), then drop the CSV here:
+          </p>
+          <a href="https://www.linkedin.com/mypreferences/d/download-my-data" target="_blank" class="btn-core btn-outline-slate" style="text-decoration: none; width: 100%; justify-content: center; margin-bottom: 8px; font-size: 11.5px; padding: 6px 10px; border-color: rgba(16,185,129,0.4); color: #6ee7b7;">
+            🔗 Open LinkedIn CSV Export Page ↗
+          </a>
+          <div id="csv-dropzone" class="dropzone-box" style="padding: 14px;">
+            <div style="font-size: 13px; font-weight: 700; color: #34d399;">📂 Drop Connections.csv here or Click</div>
+            <div style="font-size: 11px; color: var(--text-tertiary); margin-top: 3px;">Auto-groups by Company &amp; hides students (up to 2028)</div>
+            <input type="file" id="csv-file-input" accept=".csv" style="display: none;">
+          </div>
+        </div>
+
+        <!-- Live LinkedIn Browser Sync -->
+        <div class="card-slate">
+          <h3 style="font-size: 14.5px; font-weight: 800; color: #fff; margin-bottom: 6px;">2. Live LinkedIn Browser Sync</h3>
+          <p style="font-size: 11.5px; color: var(--text-secondary); margin-bottom: 8px;">
+            Sync 1st-degree connections directly from your logged-in LinkedIn session — either by target companies or your Connections list.
+          </p>
+          <div class="form-field" style="margin-bottom: 8px;">
+            <input type="text" id="sync-companies-input" class="input-control" placeholder="Companies (comma-sep): Google, Microsoft, Cisco">
+          </div>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+            <button id="btn-sync-by-company" class="btn-core btn-outline-slate" style="justify-content: center; font-size: 11.5px; padding: 8px;">🏢 Sync Companies</button>
+            <button id="btn-sync-all-conn" class="btn-core btn-primary-indigo" style="justify-content: center; font-size: 11.5px; padding: 8px;">🔄 Scan Connections</button>
+          </div>
+          <div style="display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 11px; color: var(--text-tertiary);">
+            <span>Max scan:</span>
+            <select id="sync-max-scan" class="input-control" style="padding: 4px 8px; width: auto; font-size: 11px;">
+              <option value="100">100</option>
+              <option value="250" selected>250</option>
+              <option value="500">500</option>
+              <option value="1000">1000</option>
+            </select>
+            <span>1st-degree profiles</span>
+          </div>
+        </div>
+
+        <!-- Quick Manual Add -->
+        <div class="card-slate">
+          <h3 style="font-size: 14.5px; font-weight: 800; color: #fff; margin-bottom: 6px;">3. Quick Add Connections</h3>
+          <p style="font-size: 11.5px; color: var(--text-secondary); margin-bottom: 8px;">
+            Paste LinkedIn profile URLs or lines like: <code>Name | URL | Company | Position</code>
+          </p>
+          <textarea id="manual-add-textarea" class="input-control" rows="3" placeholder="Priya Sharma | https://www.linkedin.com/in/priya-sharma/ | Microsoft | Senior SDE"></textarea>
+          <button id="btn-manual-add" class="btn-core btn-outline-slate" style="width: 100%; justify-content: center; margin-top: 8px; font-size: 12px;">➕ Add to Directory</button>
+        </div>
+      </div>
+
+      <!-- Directory Explorer: Companies Sidebar + Connections Table -->
+      <div class="ref-dir-layout">
+
+        <!-- Companies Panel -->
+        <div class="card-slate" style="padding: 18px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+            <h3 style="font-size: 14px; font-weight: 800; color: #fff;">🏢 Companies Breakdown</h3>
+            <button id="btn-all-companies-filter" class="btn-core btn-outline-slate" style="padding: 3px 8px; font-size: 11px;">All</button>
+          </div>
+          <input type="text" id="dir-company-search" class="input-control" placeholder="Search company..." style="margin-bottom: 10px; font-size: 12px;">
+          <div id="dir-companies-list" style="max-height: 520px; overflow-y: auto; display: flex; flex-direction: column; gap: 4px;">
+            <div style="font-size: 12px; color: var(--text-tertiary); padding: 12px;">No companies loaded yet.</div>
+          </div>
+        </div>
+
+        <!-- Connections Table Panel -->
+        <div class="card-slate" style="padding: 18px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px;">
+            <div style="display: flex; gap: 8px; flex-wrap: wrap; flex: 1;">
+              <input type="text" id="dir-search" class="input-control" placeholder="Search name, role, or company..." style="max-width: 220px; font-size: 12px;">
+              <select id="dir-track-filter" class="input-control" style="max-width: 155px; font-size: 12px;">
+                <option value="all">All Tracks</option>
+                <option value="software_dev">💻 Software Dev</option>
+                <option value="cybersecurity">🛡️ Cybersecurity</option>
+              </select>
+              <select id="dir-contacted-filter" class="input-control" style="max-width: 145px; font-size: 12px;">
+                <option value="all">All Status</option>
+                <option value="pending">Not Messaged</option>
+                <option value="sent">Already Sent</option>
+              </select>
+            </div>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+              <a id="btn-export-companies" href="/api/referrals/companies/export?exclude_students=true" class="btn-core btn-outline-slate" style="text-decoration: none; font-size: 11.5px; padding: 7px 11px;">
+                📊 Company Summary CSV
+              </a>
+              <a id="btn-export-directory" href="/api/referrals/connections/export?exclude_students=true" class="btn-core btn-outline-slate" style="text-decoration: none; font-size: 11.5px; padding: 7px 11px;">
+                ⬇️ People by Company CSV
+              </a>
+              <button id="btn-target-checked" class="btn-core" style="background: rgba(16,185,129,0.2); border: 1px solid rgba(16,185,129,0.5); color: #6ee7b7; font-size: 12px; padding: 7px 12px;">
+                🎯 Target Checked (<span id="lbl-checked-count">0</span>)
+              </button>
+            </div>
+          </div>
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; font-size: 11.5px; color: var(--text-secondary);">
+            <label style="display: flex; align-items: center; gap: 7px; cursor: pointer;">
+              <input type="checkbox" id="dir-exclude-students" checked style="width: 15px; height: 15px; accent-color: #10b981;">
+              <span>🎓 Hide Students / Batch up to 2028 / Interns (show working professionals only)</span>
+            </label>
+            <span id="dir-student-stats" style="color: #94a3b8;">--</span>
+          </div>
+
+          <div class="ref-table-wrap">
+            <table class="ref-table">
+              <thead>
+                <tr>
+                  <th><input type="checkbox" id="chk-select-all-conn"></th>
+                  <th>Connection</th>
+                  <th>Company</th>
+                  <th>Position / Headline</th>
+                  <th>Persona</th>
+                  <th>Resume Track</th>
+                  <th>Outreach Status</th>
+                </tr>
+              </thead>
+              <tbody id="dir-connections-tbody">
+                <tr><td colspan="7" style="text-align: center; color: var(--text-tertiary); padding: 28px;">No connections imported yet.</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 12px; font-size: 12px; color: var(--text-secondary);">
+            <span id="dir-pagination-info">Showing 0 of 0</span>
+            <div style="display: flex; gap: 8px;">
+              <button id="btn-prev-page" class="btn-core btn-outline-slate" style="padding: 5px 12px; font-size: 11.5px;">← Prev</button>
+              <button id="btn-next-page" class="btn-core btn-outline-slate" style="padding: 5px 12px; font-size: 11.5px;">Next →</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= TAB 3: 5 MESSAGE VARIANTS & ROTATION ================= -->
+    <section id="tab-templates" class="tab-view">
+      <div class="ref-grid-2">
+        <div>
+          <div class="card-slate" style="margin-bottom: 16px;">
+            <div class="card-slate-header">
+              <div>
+                <h2 class="card-slate-title">📝 5 Distinct Referral Message Templates</h2>
+                <p style="font-size: 12px; color: var(--text-tertiary); margin-top: 2px;">
+                  When 10 people belong to the same company, the engine rotates evenly across all 5 enabled variants &amp; matches persona affinity (Peer vs Manager vs Recruiter).
+                </p>
+              </div>
+              <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                <button id="btn-only-2-3" class="btn-core btn-outline-slate" style="font-size: 11.5px; padding: 6px 10px;" title="Use only Template #2 & #3">Only #2 &amp; #3</button>
+                <button id="btn-enable-all-5" class="btn-core btn-outline-slate" style="font-size: 11.5px; padding: 6px 10px;">Enable All 5</button>
+                <button id="btn-reset-templates" class="btn-core btn-outline-slate" style="font-size: 11.5px; padding: 6px 12px;">↺ Reset Defaults</button>
+                <button id="btn-save-templates" class="btn-core btn-primary-indigo" style="font-size: 11.5px; padding: 6px 14px;">💾 Save Variants</button>
+              </div>
+            </div>
+            <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 4px;">
+              <span style="font-size: 11px; color: var(--text-tertiary); margin-right: 4px;">Click to insert placeholder:</span>
+              <button type="button" class="var-chip" data-var="{first_name}">{first_name}</button>
+              <button type="button" class="var-chip" data-var="{company}">{company}</button>
+              <button type="button" class="var-chip" data-var="{role}">{role}</button>
+              <button type="button" class="var-chip" data-var="{job_id_line}">{job_id_line}</button>
+              <button type="button" class="var-chip" data-var="{track_label}">{track_label}</button>
+              <button type="button" class="var-chip" data-var="{skills}">{skills}</button>
+              <button type="button" class="var-chip" data-var="{skills_short}">{skills_short}</button>
+              <button type="button" class="var-chip" data-var="{highlight}">{highlight}</button>
+              <button type="button" class="var-chip" data-var="{years_phrase}">{years_phrase}</button>
+              <button type="button" class="var-chip" data-var="{years}">{years}</button>
+              <button type="button" class="var-chip" data-var="{my_title}">{my_title}</button>
+              <button type="button" class="var-chip" data-var="{my_company}">{my_company}</button>
+              <button type="button" class="var-chip" data-var="{notice_label}">{notice_label}</button>
+            </div>
+          </div>
+
+          <div id="templates-editor-list"></div>
+        </div>
+
+        <div>
+          <div class="card-slate" style="position: sticky; top: 82px;">
+            <div class="card-slate-header">
+              <div>
+                <h2 class="card-slate-title">👁️ Live Per-Company Rotation Preview</h2>
+                <p style="font-size: 12px; color: var(--text-tertiary);">See how each of the 5 variants renders for Software Dev vs Cybersecurity</p>
+              </div>
+              <div style="display: flex; gap: 6px;">
+                <button type="button" id="btn-prev-sw" class="btn-core" style="padding: 5px 10px; font-size: 11px; background: rgba(56,189,248,0.2); border: 1px solid rgba(56,189,248,0.5); color: #7dd3fc;">💻 Software Dev</button>
+                <button type="button" id="btn-prev-cy" class="btn-core btn-outline-slate" style="padding: 5px 10px; font-size: 11px;">🛡️ Cybersecurity</button>
+              </div>
+            </div>
+            <div id="templates-live-preview"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= TAB 4: DUAL RESUMES & SAFETY ================= -->
+    <section id="tab-resumes" class="tab-view">
+
+      <div class="ref-grid-2" style="margin-bottom: 22px;">
+        <!-- Track 1: Software Developer -->
+        <div class="card-slate" style="border-color: rgba(56, 189, 248, 0.35);">
+          <div class="card-slate-header">
+            <div class="step-label-group">
+              <span class="track-badge track-sw">TRACK A</span>
+              <h2 class="card-slate-title">💻 Software Developer Resume</h2>
+            </div>
+            <span id="sw-resume-status" class="chip-status chip-status-neutral">Checking...</span>
+          </div>
+
+          <div id="sw-dropzone" class="dropzone-box" style="padding: 14px; margin-bottom: 14px;">
+            <div style="font-size: 12.5px; font-weight: 700; color: #7dd3fc;">📄 Upload / Replace Software Developer PDF</div>
+            <div id="sw-current-path" style="font-size: 11px; color: var(--text-tertiary); margin-top: 3px;">--</div>
+            <input type="file" id="sw-file-input" accept=".pdf" style="display: none;">
+          </div>
+
+          <div id="sw-skills-pills" class="competency-cluster" style="margin-bottom: 12px;"></div>
+
+          <div class="form-field">
+            <label class="form-label-text">Attachment Display Name (Shown in LinkedIn DM):</label>
+            <input type="text" id="sw-attach-name" class="input-control">
+          </div>
+          <div class="form-field">
+            <label class="form-label-text">Default Target Role:</label>
+            <input type="text" id="sw-default-role" class="input-control">
+          </div>
+          <div class="form-field">
+            <label class="form-label-text">Core Skills Mentioned in Messages (<code>{skills}</code>):</label>
+            <input type="text" id="sw-skills-text" class="input-control">
+          </div>
+          <div class="form-field">
+            <label class="form-label-text">Short Skills (<code>{skills_short}</code>):</label>
+            <input type="text" id="sw-skills-short" class="input-control">
+          </div>
+          <div class="form-field">
+            <label class="form-label-text">Key Work Highlight (<code>{highlight}</code>):</label>
+            <input type="text" id="sw-highlight" class="input-control">
+          </div>
+        </div>
+
+        <!-- Track 2: Cybersecurity -->
+        <div class="card-slate" style="border-color: rgba(244, 63, 94, 0.35);">
+          <div class="card-slate-header">
+            <div class="step-label-group">
+              <span class="track-badge track-cy">TRACK B</span>
+              <h2 class="card-slate-title">🛡️ Cybersecurity Resume</h2>
+            </div>
+            <span id="cy-resume-status" class="chip-status chip-status-neutral">Checking...</span>
+          </div>
+
+          <div id="cy-dropzone" class="dropzone-box" style="padding: 14px; margin-bottom: 14px;">
+            <div style="font-size: 12.5px; font-weight: 700; color: #fda4af;">📄 Upload / Replace Cybersecurity PDF</div>
+            <div id="cy-current-path" style="font-size: 11px; color: var(--text-tertiary); margin-top: 3px;">--</div>
+            <input type="file" id="cy-file-input" accept=".pdf" style="display: none;">
+          </div>
+
+          <div id="cy-skills-pills" class="competency-cluster" style="margin-bottom: 12px;"></div>
+
+          <div class="form-field">
+            <label class="form-label-text">Attachment Display Name (Shown in LinkedIn DM):</label>
+            <input type="text" id="cy-attach-name" class="input-control">
+          </div>
+          <div class="form-field">
+            <label class="form-label-text">Default Target Role:</label>
+            <input type="text" id="cy-default-role" class="input-control">
+          </div>
+          <div class="form-field">
+            <label class="form-label-text">Core Skills Mentioned in Messages (<code>{skills}</code>):</label>
+            <input type="text" id="cy-skills-text" class="input-control">
+          </div>
+          <div class="form-field">
+            <label class="form-label-text">Short Skills (<code>{skills_short}</code>):</label>
+            <input type="text" id="cy-skills-short" class="input-control">
+          </div>
+          <div class="form-field">
+            <label class="form-label-text">Key Work Highlight (<code>{highlight}</code>):</label>
+            <input type="text" id="cy-highlight" class="input-control">
+          </div>
+        </div>
+      </div>
+
+      <!-- Sender & Safety Settings -->
+      <div class="card-slate">
+        <div class="card-slate-header">
+          <h2 class="card-slate-title">🛡️ Sender Identity &amp; LinkedIn Account Safety Guardrails</h2>
+          <button id="btn-save-config" class="btn-core btn-primary-indigo" style="padding: 8px 18px; font-size: 12.5px;">💾 Save Resumes &amp; Safety Config</button>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 14px;">
+          <div class="form-field">
+            <label class="form-label-text">Your Current Title (<code>{my_title}</code>):</label>
+            <input type="text" id="cfg-my-title" class="input-control">
+          </div>
+          <div class="form-field">
+            <label class="form-label-text">Your Current Company (<code>{my_company}</code>):</label>
+            <input type="text" id="cfg-my-company" class="input-control">
+          </div>
+          <div class="form-field">
+            <label class="form-label-text">Experience Years (<code>{years}</code>):</label>
+            <input type="number" id="cfg-years" class="input-control" min="0" max="30">
+          </div>
+          <div class="form-field">
+            <label class="form-label-text">Notice Period (Days):</label>
+            <input type="number" id="cfg-notice" class="input-control" min="0" max="180">
+          </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px;">
+          <div class="form-field">
+            <label class="form-label-text">Daily DM Cap:</label>
+            <input type="number" id="cfg-daily-cap" class="input-control" min="1" max="100">
+          </div>
+          <div class="form-field">
+            <label class="form-label-text">Default Per-Company Cap:</label>
+            <input type="number" id="cfg-per-company" class="input-control" min="1" max="30">
+          </div>
+          <div class="form-field">
+            <label class="form-label-text">Cooldown (Days):</label>
+            <input type="number" id="cfg-cooldown" class="input-control" min="1" max="365">
+          </div>
+          <div class="form-field">
+            <label class="form-label-text">Min Delay (sec):</label>
+            <input type="number" id="cfg-min-delay" class="input-control" min="5" max="300">
+          </div>
+          <div class="form-field">
+            <label class="form-label-text">Max Delay (sec):</label>
+            <input type="number" id="cfg-max-delay" class="input-control" min="5" max="600">
+          </div>
+        </div>
+
+        <div style="display: flex; gap: 24px; flex-wrap: wrap; margin-top: 6px;">
+          <label style="display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: #e2e8f0; cursor: pointer;">
+            <input type="checkbox" id="cfg-skip-chatted" style="width: 16px; height: 16px; accent-color: #10b981;">
+            Skip if existing LinkedIn thread already shows a referral/PDF message
+          </label>
+          <label style="display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: #e2e8f0; cursor: pointer;">
+            <input type="checkbox" id="cfg-skip-attach-fail" style="width: 16px; height: 16px; accent-color: #10b981;">
+            Abort sending DM if PDF attachment fails (strict resume-only mode)
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= TAB 5: REFERRAL OUTREACH LEDGER ================= -->
+    <section id="tab-ledger" class="tab-view">
+      <div class="card-slate">
+        <div class="card-slate-header">
+          <div>
+            <h2 class="card-slate-title">📊 Referral Outreach Audit Ledger</h2>
+            <p style="font-size: 12px; color: var(--text-tertiary);">Every message sent, drafted, or simulated with exact rotated template &amp; attached resume track</p>
+          </div>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <input type="text" id="ledger-search" class="input-control" placeholder="Search person, company, template..." style="width: 220px; font-size: 12px;">
+            <select id="ledger-status" class="input-control" style="width: 140px; font-size: 12px;">
+              <option value="all">All Statuses</option>
+              <option value="sent">Sent</option>
+              <option value="dry_run">Dry Run</option>
+              <option value="skipped">Skipped</option>
+              <option value="no_free_dm">No Free DM</option>
+              <option value="failed">Failed</option>
+            </select>
+            <select id="ledger-track" class="input-control" style="width: 150px; font-size: 12px;">
+              <option value="all">All Tracks</option>
+              <option value="software_dev">Software Dev</option>
+              <option value="cybersecurity">Cybersecurity</option>
+            </select>
+            <a href="/api/referrals/export" class="btn-core btn-outline-slate" style="text-decoration: none; font-size: 12px; padding: 7px 12px;">⬇️ Export CSV</a>
+          </div>
+        </div>
+
+        <div class="ref-table-wrap">
+          <table class="ref-table">
+            <thead>
+              <tr>
+                <th>Time</th>
+                <th>Connection</th>
+                <th>Company</th>
+                <th>Track</th>
+                <th>Rotated Template</th>
+                <th>Resume Attachment</th>
+                <th>Status</th>
+                <th>Details</th>
+              </tr>
+            </thead>
+            <tbody id="ledger-tbody">
+              <tr><td colspan="8" style="text-align: center; color: var(--text-tertiary); padding: 28px;">No referral outreach logged yet.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Pre-Launch Review & Resume Confirmation Modal -->
+  <div id="prelaunch-modal" class="modal-backdrop">
+    <div class="modal-shell">
+      <div style="padding: 18px 22px; border-bottom: 1px solid rgba(255,255,255,0.08); display: flex; justify-content: space-between; align-items: center;">
+        <div>
+          <h2 style="font-size: 18px; font-weight: 800; color: #fff; margin: 0;">🔍 Review Before Sending Referral Messages</h2>
+          <div id="prelaunch-summary" style="font-size: 12px; color: #6ee7b7; margin-top: 3px;">--</div>
+        </div>
+        <button id="btn-close-prelaunch" class="btn-core btn-outline-slate" style="padding: 5px 10px;">✕</button>
+      </div>
+
+      <div style="padding: 18px 22px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px;">
+        <div style="background: rgba(17,23,46,0.75); border: 1px solid var(--border-medium); border-radius: 10px; padding: 12px 14px;">
+          <div style="font-size: 11.5px; font-weight: 800; color: #c7d2fe; margin-bottom: 8px; text-transform: uppercase;">
+            Confirm Resume Choice (Same Resume for All OR Auto-Switch SW ↔ Cyber):
+          </div>
+          <div class="mode-pill-row" id="modal-track-pills">
+            <button type="button" class="mode-pill" data-modal-track="auto">🧠 Auto-Match per Person</button>
+            <button type="button" class="mode-pill" data-modal-track="software_dev">📌 Same Software Dev Resume</button>
+            <button type="button" class="mode-pill" data-modal-track="cybersecurity">📌 Same Cybersecurity Resume</button>
+          </div>
+        </div>
+
+        <div id="prelaunch-companies-badges" style="display: flex; flex-wrap: wrap; gap: 6px;"></div>
+
+        <div id="prelaunch-messages-list" style="display: flex; flex-direction: column; gap: 10px;"></div>
+      </div>
+
+      <div style="padding: 14px 22px; border-top: 1px solid rgba(255,255,255,0.08); display: flex; justify-content: space-between; align-items: center; gap: 12px;">
+        <span id="prelaunch-mode-note" style="font-size: 12px; color: var(--text-secondary);">--</span>
+        <div style="display: flex; gap: 10px;">
+          <button id="btn-cancel-prelaunch" class="btn-core btn-outline-slate">Cancel</button>
+          <button id="btn-confirm-launch" class="btn-core" style="background: #10b981; color: #052e16; font-weight: 800; padding: 9px 18px;">✅ Confirm &amp; Start Campaign</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-container" class="toast-outlet"></div>
+
+  <script src="/static/js/referrals.js?v=20261204"></script>
+</body>
+</html>

@@ -2,9 +2,7 @@ naukri:
   search_urls: []
   queries:
   - keywords: cybersecurity analyst
-    locations: &id001
-    - Bhubaneswar
-    - Remote
+    locations: &id001 []
     experience: 2
   - keywords: security engineer
     locations: *id001
@@ -15,10 +13,10 @@ naukri:
   - keywords: information security engineer
     locations: *id001
     experience: 2
-  - keywords: full stack developer
+  - keywords: application security engineer
     locations: *id001
     experience: 2
-  - keywords: software engineer
+  - keywords: network security engineer
     locations: *id001
     experience: 2
   departments: []
@@ -30,17 +28,23 @@ linkedin:
   search_urls: []
   queries:
   - keywords: cybersecurity analyst
-    locations: *id001
+    locations:
+    - India
   - keywords: security engineer
-    locations: *id001
+    locations:
+    - India
   - keywords: soc analyst
-    locations: *id001
+    locations:
+    - India
   - keywords: information security engineer
-    locations: *id001
-  - keywords: full stack developer
-    locations: *id001
-  - keywords: software engineer
-    locations: *id001
+    locations:
+    - India
+  - keywords: application security engineer
+    locations:
+    - India
+  - keywords: network security engineer
+    locations:
+    - India
   experience_levels:
   - 2
   - 3
@@ -80,7 +84,25 @@ randstad:
   pages_per_query: 5
 filters:
   strict_stack: true
-  exclude_titles: []
+  exclude_titles:
+  - Full Stack
+  - FullStack
+  - MEAN Stack
+  - MERN
+  - .Net
+  - Frontend
+  - Front End
+  - React
+  - Angular
+  - Node JS
+  - Node.js
+  - Product Engineer
+  - Software Consultant
+  - PHP
+  - WordPress
+  - Flutter
+  - Android
+  - iOS
 external:
   enabled: false
 limits:

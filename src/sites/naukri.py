@@ -54,6 +54,12 @@ ACK_RE = re.compile(r"^(got it|great|thanks?|thank you|no worries|okay|ok|noted|
                     r"alright|cool)\b[!. ]*", re.I)
 CHIP_NOISE = re.compile(r"^(i made a mistake|skip this question|skip)$", re.I)   # bot controls, not answers
 SUCCESS_RE = re.compile(r"successfully applied|applied successfully|application sent|^\s*Applied to\b|responses? (have been )?recorded|thank you for (your )?responses", re.I)
+ERROR_RE = re.compile(
+    r"error while processing|unsuccessful|please try again|failed to apply|"
+    r"not accepted|incomplete information|mandatory questions|when reapplying|"
+    r"could not be submitted|unable to process",
+    re.I,
+)
 
 
 def _slug(text: str) -> str:
@@ -412,9 +418,8 @@ class NaukriAdapter(SiteAdapter):
 
         # 1. Check if 1-click apply navigated to confirmation or error page
         if "saveApply" in page.url or "myapply" in page.url:
-            error_re = re.compile(r"error while processing|unsuccessful|please try again|failed to apply", re.I)
-            if page.get_by_text(error_re).count() > 0:
-                print("  [naukri] Direct apply failed: error alert returned from server.")
+            if self._has_apply_error(page):
+                print("  [naukri] Apply rejected/failed: error or incomplete-info alert returned from server.")
                 return "failed"
             if page.get_by_text(SUCCESS_RE).count() > 0 or page.locator(SEL["already_applied"]).count() > 0:
                 print("  [naukri] 1-Click apply confirmed successfully.")
@@ -446,18 +451,23 @@ class NaukriAdapter(SiteAdapter):
 
     # --- chatbot -----------------------------------------------------------
 
+    def _has_apply_error(self, page) -> bool:
+        if page.get_by_text(ERROR_RE).count() > 0:
+            return True
+        if "saveApply" in page.url or "myapply" in page.url:
+            if page.locator(".error-banner, .alert-danger").filter(visible=True).count() > 0:
+                return True
+        return False
+
     def _applied(self, page) -> bool:
-        # Check for explicit failure / error message first!
-        error_re = re.compile(r"error while processing|unsuccessful|please try again|failed to apply", re.I)
-        if page.get_by_text(error_re).count() > 0:
+        # Check for explicit failure / error / incomplete-information message first!
+        if self._has_apply_error(page):
             return False
 
         if "saveApply" in page.url or "myapply" in page.url:
-            if page.locator(".error-banner, [class*='error'], .alert-danger").count() > 0:
-                return False
             if (page.get_by_text(SUCCESS_RE).count() > 0
                 or page.locator(SEL["already_applied"]).count() > 0
-                or page.get_by_text(re.compile(r"applied|confirmation|application sent", re.I)).count() > 0):
+                or page.get_by_text(re.compile(r"^\s*Applied\s*$|application (has been )?sent|application confirmation", re.I)).count() > 0):
                 return True
 
         return (page.get_by_text(SUCCESS_RE).count() > 0
@@ -468,6 +478,7 @@ class NaukriAdapter(SiteAdapter):
         that isn't an acknowledgement and whose answer controls have rendered. This keeps answers in sync
         with questions (reading too early used to send each answer to the next question)."""
         answered, idle = 0, 0                      # number of bot messages already handled
+        q_counts: dict[str, int] = {}
         for _ in range(40):
             got = self._wait_question(page, answered)
             if got == "APPLIED":
@@ -485,6 +496,13 @@ class NaukriAdapter(SiteAdapter):
                 return "failed"
             idle = 0
             count, question = got
+            q_key = " ".join(question.lower().split())
+            q_counts[q_key] = q_counts.get(q_key, 0) + 1
+            if q_counts[q_key] > 3:
+                print(f"  [naukri-chat] Question repeated >3 times ({question[:55]!r}) — stopping loop cleanly.")
+                dump_debug(page, "naukri-chat-loop")
+                self._close_chat(page)
+                return "failed"
             field = self._detect_field(page, question)
             answered = count
             if field is None:
@@ -742,17 +760,25 @@ class NaukriAdapter(SiteAdapter):
             box.press_sequentially(str(value), delay=20)
             page.wait_for_timeout(200)
 
-            # Ensure value is set in contenteditable or input
+            # Ensure value is set in contenteditable or input without clobbering React tracker if already matching
             try:
                 page.evaluate("""([el, val]) => {
                     if (el.isContentEditable) {
                         if (!el.innerText || el.innerText.trim() !== val) {
                             el.innerText = val;
+                            el.dispatchEvent(new Event('input', { bubbles: true }));
                         }
                     } else if ('value' in el) {
-                        el.value = val;
+                        if (String(el.value || '').trim() !== val) {
+                            const proto = el.tagName === 'TEXTAREA'
+                                ? window.HTMLTextAreaElement.prototype
+                                : window.HTMLInputElement.prototype;
+                            const nativeSet = Object.getOwnPropertyDescriptor(proto, 'value')?.set;
+                            if (nativeSet) nativeSet.call(el, val);
+                            else el.value = val;
+                            el.dispatchEvent(new Event('input', { bubbles: true }));
+                        }
                     }
-                    el.dispatchEvent(new Event('input', { bubbles: true }));
                     el.dispatchEvent(new Event('change', { bubbles: true }));
                     el.dispatchEvent(new KeyboardEvent('keyup', { bubbles: true }));
                 }""", [box.element_handle(), str(value)])

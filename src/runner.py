@@ -83,7 +83,8 @@ SOFTWARE_ROLE = re.compile(
     r"application engineer|platform engineer|member of technical staff|mts|java|golang|go|spring|microservices?|api|"
     r"security|cyber|infosec|soc|penetration|pentest|scada|vulnerability|appsec|devsecops)\b", re.I)
 SECURITY_ROLE = re.compile(
-    r"\b(security|cyber|infosec|soc|penetration|pentest|scada|vulnerability|appsec|devsecops)\b", re.I)
+    r"\b(security|cyber\s*security|cyber|infosec|soc|penetration|pentest|scada|vulnerability|appsec|devsecops|"
+    r"dlp|siem|iam|threat|forensic|red team|blue team|ot/ics|ics|grc|incident response)\b", re.I)
 NOT_SOFTWARE_ROLE = re.compile(
     r"\b(test(er|ing)?|qa|quality|automation tester|embedded|firmware|hardware|vlsi|asic|rtl|validation|"
     r"verification|data (analyst|scientist)|analyst|analytics|support|sales|marketing|consultant|"
@@ -156,11 +157,41 @@ EXCLUDE_TITLE = re.compile(
     r"pega|siebel|plm|enovia|data entry|bpo|voice process|sales|telecaller|technical support|"
     r"support engineer|desktop support|helpdesk)\b", re.I)
 
+SENIORITY_EXCLUDES = re.compile(
+    r"\b(senior|sr|lead|manager|mgr|head|director|vp|vice president|chief|avp|principal|architect|"
+    r"distinguished|fellow|sde[- ]?(?:iii|iv|3|4)|l[5-9]|level[- ]?[3-9]|iii|iv)\b|"
+    r"(?<!technical )\bstaff\b",
+    re.I,
+)
 
-def excluded_title(title: str, extra: list[str] | None = None, wanted: str = "") -> bool:
-    """Roles you didn't ask for (testers, trainers, data analysts, Guidewire/SAP, support, sales...) — skipped
-    before opening the job."""
-    if ABSOLUTE_EXCLUDES.search(title):
+_JD_EXP_PATTERNS = [
+    re.compile(r"(?:minimum|min\.?|at least|require[sd]?)\s+(\d{1,2})\s*\+?\s*(?:years?|yrs?)\b", re.I),
+    re.compile(r"\b(\d{1,2})\s*(?:\+|plus)\s*(?:years?|yrs?)\s+(?:of\s+)?(?:relevant\s+|hands[- ]on\s+|work\s+|industry\s+|professional\s+|it\s+|software\s+|security\s+|cybersecurity\s+|development\s+)?(?:experience|exp)\b", re.I),
+    re.compile(r"\b(\d{1,2})\s*(?:-|to|–)\s*\d{1,2}\s*(?:years?|yrs?)\s+(?:of\s+)?(?:relevant\s+|hands[- ]on\s+|work\s+|industry\s+|professional\s+|it\s+|software\s+|security\s+|cybersecurity\s+|development\s+)?(?:experience|exp)\b", re.I),
+    re.compile(r"\bexperience\s*(?:required|needed)?\s*[:\-–]\s*(\d{1,2})(?:\s*(?:-|to|–|\+)\s*\d{1,2})?\s*\+?\s*(?:years?|yrs?)\b", re.I),
+    re.compile(r"(?<!up to )(?<!less than )(?<!under )(?<!-)(?<!–)(?<!to )\b(\d{1,2})\s+(?:years?|yrs?)\s+(?:of\s+)?(?:relevant\s+|hands[- ]on\s+|work\s+|industry\s+|professional\s+|it\s+|software\s+|security\s+|cybersecurity\s+|development\s+)?experience\b", re.I),
+]
+
+
+def required_min_years(text: str) -> int | None:
+    """Extract the highest minimum-years requirement stated in a JD/experience string."""
+    if not text:
+        return None
+    mins = []
+    for pat in _JD_EXP_PATTERNS:
+        for m in pat.finditer(text):
+            val = int(m.group(1))
+            if 1 <= val <= 20:
+                mins.append(val)
+    return max(mins) if mins else None
+
+
+def excluded_title(title: str, extra: list[str] | None = None, wanted: str = "", max_exp: int = 2) -> bool:
+    """Roles you didn't ask for (testers, trainers, data analysts, Guidewire/SAP, support, sales...)
+    or senior/lead/staff/architect roles above candidate's experience band — skipped before opening."""
+    if ABSOLUTE_EXCLUDES.search(title) and not SECURITY_ROLE.search(title):
+        return True
+    if max_exp <= 3 and SENIORITY_EXCLUDES.search(title):
         return True
     hit = EXCLUDE_TITLE.search(title)
     if hit:
@@ -170,6 +201,19 @@ def excluded_title(title: str, extra: list[str] | None = None, wanted: str = "")
     if not hit and extra:
         hit = next((x for x in extra if x and re.search(rf"\b{re.escape(x)}\b", title, re.I)), None)
     return bool(hit)
+
+
+def is_cyber_primary_resume(resume_text: str) -> bool:
+    """True when the active resume's header/summary is primarily Cybersecurity rather than general SWE."""
+    head = (resume_text or "")[:800].lower()
+    return bool(re.search(r"\b(cybersecurity|cyber security|infosec|information security|ot/ics|dlp|siem|soc|penetration|vulnerability)\b", head))
+
+
+def security_title_mismatch(title: str, query_keywords: str, cyber_resume: bool) -> bool:
+    """When active resume & query are Cybersecurity, block pure dev titles (Full Stack, Python Dev, MEAN, etc.)."""
+    if not cyber_resume or not SECURITY_ROLE.search(query_keywords or ""):
+        return False
+    return not SECURITY_ROLE.search(title or "")
 
 
 def is_software_role(title: str) -> bool:
@@ -353,6 +397,8 @@ def run(site: str, settings: Settings, limit: int | None, dry_run: bool, auto: b
         console.print("Daily cap reached. Come back tomorrow.")
         return
     min_score = limits.get("min_match_score", 0)
+    max_exp = int((settings.profile.get("experience") or {}).get("total_years") or 2)
+    cyber_resume = is_cyber_primary_resume(resume)
     exclude_extra = (settings.search.get("filters") or {}).get("exclude_titles") or []
     ask_low = limits.get("ask_low_match_software", True)
     strict = bool((settings.search.get("filters") or {}).get("strict_stack", True))
@@ -364,13 +410,16 @@ def run(site: str, settings: Settings, limit: int | None, dry_run: bool, auto: b
         if hasattr(adapter, "sync_resume_to_profile"):
             active_resume_file = Path(settings.resume_path).resolve()
             sync_cache_file = Path(f"data/{site}_profile_resume.txt")
-            last_synced = sync_cache_file.read_text("utf-8").strip() if sync_cache_file.exists() else ""
-            if last_synced != active_resume_file.name:
+            sync_sig_file = Path(f"data/{site}_profile_resume.sig")
+            cur_sig = f"{active_resume_file.name}|{hashlib.md5(active_resume_file.read_bytes()).hexdigest()[:12]}" if active_resume_file.is_file() else ""
+            last_sig = sync_sig_file.read_text("utf-8").strip() if sync_sig_file.exists() else ""
+            if cur_sig and last_sig != cur_sig:
                 site_name = site.capitalize()
                 console.print(f"[bold cyan]Auto-syncing active resume '{active_resume_file.name}' to official {site_name} profile...[/]")
                 ok, msg = adapter.sync_resume_to_profile(page, active_resume_file)
                 if ok:
                     sync_cache_file.write_text(active_resume_file.name, "utf-8")
+                    sync_sig_file.write_text(cur_sig, "utf-8")
                     console.print(f"[bold green]✔ {site_name} profile updated with: {active_resume_file.name}[/]")
                 else:
                     console.print(f"[yellow]Auto-sync resume note: {msg}[/]")
@@ -385,11 +434,11 @@ def run(site: str, settings: Settings, limit: int | None, dry_run: bool, auto: b
                     if tracker.seen(job, retry=retry):
                         seen_before += 1
                         continue
-                    if excluded_title(job.title, exclude_extra, query.get("keywords", "")):
-                        console.print(f"  [dim]not your role: {job.title} — {job.company}[/]")
+                    if excluded_title(job.title, exclude_extra, query.get("keywords", ""), max_exp=max_exp) or security_title_mismatch(job.title, query.get("keywords", ""), cyber_resume):
+                        console.print(f"  [dim]not your role / domain / senior level: {job.title} — {job.company}[/]")
                         counts["not your role"] += 1
                         if not dry_run:
-                            tracker.log(job, "off_stack", note="excluded title")
+                            tracker.log(job, "off_stack", note="excluded title / domain / seniority")
                         continue
 
                     # Location Filter Check on Search Card
@@ -435,6 +484,15 @@ def run(site: str, settings: Settings, limit: int | None, dry_run: bool, auto: b
                         counts["location mismatch"] += 1
                         if not dry_run:
                             tracker.log(job, "skipped", score=0, note=f"location mismatch: {job.location}")
+                        continue
+
+                    # Deep Experience Requirement Check (skip 3+/4+/5+ yr roles for 2-yr profile)
+                    req_yrs = required_min_years(f"{job.experience}\n{detail.description}")
+                    if req_yrs is not None and req_yrs > max_exp:
+                        console.print(f"  [dim]experience mismatch (requires {req_yrs}+ yrs > {max_exp} yrs): {job.title} — {job.company}[/]")
+                        counts["exp mismatch"] += 1
+                        if not dry_run:
+                            tracker.log(job, "off_stack", score=0, note=f"requires {req_yrs}+ yrs (max {max_exp})")
                         continue
 
                     score, reason = matcher.score(detail)

@@ -177,7 +177,7 @@ class Reviewer:
             elif any(k in lbl for k in ("ctc", "salary", "fixed (annual)", "last drawn", "drawn fixed", "fixed compensation",
                                         "fixed annual", "annual fixed", "base pay", "gross pay", "remuneration", "package",
                                         "annual compensation")) and not is_yes_no:
-                val = "8" if "expect" in lbl else "4"
+                val = "800000" if "expect" in lbl or "desired" in lbl or "ectc" in lbl else "400000"
             elif any(k in lbl for k in ("why are you interested", "skills you possess that align", "interest in this opportunity",
                                         "why should we hire", "about yourself", "cover letter", "alignment to role",
                                         "describe your experience", "why this role", "tell us a little bit", "why this company",
@@ -199,16 +199,16 @@ class Reviewer:
                 val = prof.get("personal", {}).get("linkedin_url", "https://linkedin.com")
             elif any(k in lbl for k in ("street", "address")):
                 prof = _get_active_profile()
-                val = prof.get("personal", {}).get("current_city", "Bengaluru")
+                val = prof.get("personal", {}).get("address", "Bhubaneswar, Odisha")
             elif any(k in lbl for k in ("zip", "postal", "pin")):
                 prof = _get_active_profile()
-                val = prof.get("personal", {}).get("postal_code", "560001")
+                val = prof.get("personal", {}).get("zip_code", "752050")
             elif any(k in lbl for k in ("state", "province")):
                 prof = _get_active_profile()
-                val = prof.get("personal", {}).get("current_state", "Karnataka")
+                val = prof.get("personal", {}).get("state", "Odisha")
             elif any(k in lbl for k in ("city", "location")):
                 prof = _get_active_profile()
-                val = prof.get("personal", {}).get("current_city", "Bengaluru")
+                val = prof.get("personal", {}).get("current_city", "Bhubaneswar")
             elif any(k in lbl for k in ("serving notice", "on notice")) and not any(k in lbl for k in ("period", "days", "what is", "how many", "mention", "current")):
                 val = "No"
             elif any(k in lbl for k in ("notice",)):

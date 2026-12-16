@@ -106,7 +106,8 @@ def _closest_option(value: str, options: list[str]) -> str | None:
 # built-in profile keys that also appear inside unrelated questions ("Name of your college",
 # "Why this company?") — they only answer short field labels
 AMBIGUOUS_BUILTIN = {"name", "company", "organization", "location", "city", "website", "portfolio",
-                     "job title", "current title", "current employer", "full name", "country"}
+                     "job title", "current title", "current employer", "full name", "country",
+                     "mobile", "phone", "state", "address", "street", "postal", "pin", "zip"}
 
 
 def generate_tailored_statement(detail: JobDetail | None = None, label: str = "") -> str:
@@ -193,6 +194,12 @@ class AnswerEngine:
                 if chosen:
                     return Answer(", ".join(chosen), 0.99, "profile")
 
+        # Protected profile fields must always come from the profile, never stale
+        # or manually learned answer-memory entries.
+        sensitive = self._from_sensitive_profile(f)
+        if sensitive:
+            return sensitive
+
         # Dynamic statement of interest / cover letter / skills alignment
         if any(k in lbl for k in ("why are you interested", "skills you possess that align",
                                   "interest in this opportunity", "why should we hire",
@@ -216,14 +223,78 @@ class AnswerEngine:
                         return Answer("4", mem.confidence, mem.source)
                     if val in ("800000", "8,00,000", "800000.00"):
                         return Answer("8", mem.confidence, mem.source)
-            return mem              # your latest answer to this exact question wins
+            return self._cap_experience_answer(f, mem)              # your latest answer to this exact question wins
         ans = self._from_profile(f) or self._from_skill_years(f)
         if ans:
-            return ans
+            return self._cap_experience_answer(f, ans)
         llm = self._from_llm(f, detail) if use_llm else None
         if mem and (not llm or llm.confidence < mem.confidence):
-            return mem              # close (not exact) memory match: proposed, you confirm
-        return llm
+            return self._cap_experience_answer(f, mem)              # close (not exact) memory match: proposed, you confirm
+        return self._cap_experience_answer(f, llm) if llm else None
+
+    def _cap_experience_answer(self, f: Field, ans: Answer) -> Answer:
+        """Never report more than profile.experience.total_years (2 yrs) on numeric experience questions."""
+        lbl = f.label.lower()
+        is_yes_no = bool(f.options and any(o.strip().lower() in ("yes", "no") for o in f.options))
+        if is_yes_no or not re.search(r"\b(years?|yrs?|experience|exp)\b", lbl):
+            return ans
+        if re.search(r"\b(ctc|salary|lpa|lacs|lakhs|compensation|package|notice|days|age)\b", lbl):
+            return ans
+        max_exp = int((self.profile.get("experience") or {}).get("total_years") or 2)
+        val = str(ans.value or "").strip()
+        m = re.fullmatch(r"(\d+(?:\.\d+)?)\s*\+?", val)
+        if m and float(m.group(1)) > max_exp:
+            clamped = str(max_exp)
+            mapped = _closest_option(clamped, f.options) if f.options else clamped
+            return Answer(mapped or clamped, ans.confidence, ans.source)
+        return ans
+
+    def _from_sensitive_profile(self, f: Field) -> Answer | None:
+        """Resolve identity and compensation fields strictly from profile facts."""
+        lbl = f.label.lower()
+        exp = self.profile.get("experience") or {}
+
+        if "gender" in lbl or lbl.strip() in {"male", "female", "transgender"}:
+            value = "Male"
+            mapped = _closest_option(value, f.options) if f.options else value
+            return Answer(mapped or value, 0.99, "profile") if mapped or not f.options else None
+
+        if "notice period" in lbl or "official notice" in lbl or "serving notice" in lbl:
+            value = str(exp.get("notice_period_days") or 30)
+            mapped = _closest_option(value, f.options) if f.options else value
+            if mapped:
+                return Answer(mapped, 0.99, "profile")
+            if not f.options:
+                return Answer(value, 0.99, "profile")
+
+        if any(k in lbl for k in ("ctc", "salary", "salary expectation", "compensation", "ectc", "cctc", "drawn")):
+            is_expected = any(k in lbl for k in ("expected", "expectation", "expectations", "desired", "ectc", "annual salary", "base salary"))
+            value = str(exp.get("expected_fixed_annual") or 800000) if is_expected else str(exp.get("current_fixed_annual") or 400000)
+            if "lpa" in lbl or "lacs" in lbl or "lakhs" in lbl:
+                value = str(round(int(value) / 100000, 1)).rstrip("0").rstrip(".")
+            mapped = _closest_option(value, f.options) if f.options else value
+            if mapped:
+                return Answer(mapped, 0.99, "profile")
+            if not f.options:
+                return Answer(value, 0.99, "profile")
+
+        if any(k in lbl for k in ("sponsorship", "require visa", "visa sponsorship", "need visa", "work authorization", "work permit")):
+            value = "No"
+            mapped = _closest_option(value, f.options) if f.options else value
+            if mapped:
+                return Answer(mapped, 0.99, "profile")
+            if not f.options:
+                return Answer(value, 0.99, "profile")
+
+        if any(k in lbl for k in ("total work experience", "total years of experience", "overall experience", "years of overall experience")):
+            value = str(exp.get("total_years") or 2)
+            mapped = _closest_option(value, f.options) if f.options else value
+            if mapped:
+                return Answer(mapped, 0.99, "profile")
+            if not f.options:
+                return Answer(value, 0.99, "profile")
+
+        return None
 
     def profile_answer(self, f: Field) -> Answer | None:
         return self._from_profile(f)
@@ -241,10 +312,13 @@ class AnswerEngine:
             "first name": name[0] if name else "", "last name": name[-1] if len(name) > 1 else "",
             "given name": name[0] if name else "", "family name": name[-1] if len(name) > 1 else "",
             "surname": name[-1] if len(name) > 1 else "",
-            "email": p.get("email"), "phone": p.get("phone"), "mobile": p.get("phone"),
-            "phone number": p.get("phone"), "mobile phone number": p.get("phone"),
-            "linkedin": p.get("linkedin_url"), "linkedin profile": p.get("linkedin_url"),
+            "email": p.get("email"), "email address": p.get("email"), "email id": p.get("email"),
+            "phone": p.get("phone"), "mobile": p.get("phone"),
+            "phone number": p.get("phone"), "mobile number": p.get("phone"),
+            "mobile phone number": p.get("phone"), "contact number": p.get("phone"),
+            "linkedin": p.get("linkedin_url"), "linkedin profile": p.get("linkedin_url"), "linkedin url": p.get("linkedin_url"),
             "github": p.get("github_url"), "website": p.get("github_url"), "portfolio": p.get("github_url"),
+            "github url": p.get("github_url"), "portfolio url": p.get("github_url"),
             "city": p.get("current_city"), "location": p.get("current_city"),
             "street": p.get("street") or "Bhubaneswar",
             "street address": p.get("street") or "Bhubaneswar",
@@ -391,15 +465,20 @@ class AnswerEngine:
         label_words = _words(f.label)
         best = None
         builtin = self._builtin_answers()
-        answers = {**builtin, **(self.profile.get("answers") or {})}
+        custom_answers = self.profile.get("answers") or {}
+        answers = {**builtin, **custom_answers}
         short_label = len(re.findall(r"[a-z]+", f.label.lower())) <= 3   # "Company", "Current company name"
+        is_exp_question = bool(label_words & {"year", "years", "experience", "exp"})
         for key, value in answers.items():
             if value in ("", None):
                 continue
-            if key in AMBIGUOUS_BUILTIN and key not in (self.profile.get("answers") or {}) and not short_label:
+            kw = _words(key)
+            if is_exp_question and key not in custom_answers and not (kw & {"year", "years", "experience", "exp", "notice", "ctc", "salary", "lpa", "lacs", "join"}):
+                continue        # non-experience builtins ("mobile", "email", "city", ...) must not hijack "Years of experience in X?"
+            if key in AMBIGUOUS_BUILTIN and key not in custom_answers and not short_label:
                 continue        # "company" must not answer "Why do you want to work at a fintech company?"
-            rank = (len(_words(key)), len(key))  # most specific key wins
-            if (_words(key) <= label_words and not _too_generic(key, f.label)
+            rank = (len(kw), len(key))  # most specific key wins
+            if (kw <= label_words and not _too_generic(key, f.label)
                     and (best is None or rank > best[0])):
                 best = (rank, str(value))
         if not best:
@@ -433,7 +512,10 @@ class AnswerEngine:
                 return Answer(yes, 0.95, "profile")
 
         if on_resume:
-            value = yes if yes and "year" not in lk else _closest_option(str(years), f.options)
+            secondary_1yr = {"aws", "gcp", "azure", "kubernetes", "k8s", "terraform", "react", "reactjs",
+                             "nextjs", "typescript", "burp", "splunk", "crowdstrike", "soar", "edr", "xdr"}
+            skill_yr = "1" if (skills & secondary_1yr and int(years) > 1) else str(years)
+            value = yes if yes and "year" not in lk else _closest_option(skill_yr, f.options)
             return Answer(value, 0.95, "profile") if value else None
         unknown = exp.get("unknown_skill_years", "0")
         if str(unknown).lower() == "ask":

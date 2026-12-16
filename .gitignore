@@ -35,6 +35,7 @@ cybersecurity_resume/
 # Candidate-Specific Local Profile Configurations
 config/profile.yaml
 config/profile_*.yaml
+config/referral_hub.yaml
 config/search_backend.yaml
 config/search_cybersecurity.yaml
 profile.yaml

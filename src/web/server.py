@@ -17,6 +17,7 @@ import yaml
 
 from src.web.resume_parser import parse_resume
 from src.web.runner_manager import runner_manager
+from src.referrals.routes import register_referral_routes
 
 ROOT_DIR = Path(__file__).resolve().parents[2]
 CONFIG_DIR = ROOT_DIR / "config"
@@ -126,10 +127,15 @@ async def handle_resume_upload(request):
         except Exception as e:
             print(f"[server] Warning: Could not mirror resume.pdf: {e}")
 
-        # Invalidate any cached parsed text so LLM and AnswerEngine reload the new document
+        # Invalidate any cached parsed text and profile resume sync signatures so all portals re-sync
         for txt_cache in DATA_DIR.glob("resume_*.txt"):
             try:
                 txt_cache.unlink()
+            except Exception:
+                pass
+        for sig_file in DATA_DIR.glob("*_profile_resume.sig"):
+            try:
+                sig_file.unlink()
             except Exception:
                 pass
 
@@ -268,10 +274,15 @@ async def handle_activate_resume(request):
     rel_path = f"data/resumes/{filename}"
     parsed = parse_resume(target_path)
 
-    # Invalidate cache text files
+    # Invalidate cache text files & portal sync signatures
     for txt_cache in DATA_DIR.glob("resume_*.txt"):
         try:
             txt_cache.unlink()
+        except Exception:
+            pass
+    for sig_file in DATA_DIR.glob("*_profile_resume.sig"):
+        try:
+            sig_file.unlink()
         except Exception:
             pass
 
@@ -361,8 +372,41 @@ async def handle_delete_resume(request):
     return web.json_response({"error": "File not found"}, status=404)
 
 
-async def handle_sync_naukri_resume(request):
-    """Directly synchronizes and uploads the active resume to candidate's Naukri Profile."""
+def _sync_resume_to_portal_worker(site: str, resume_path: Path) -> tuple[bool, str]:
+    """Run Playwright Sync API safely inside a worker thread (never on the asyncio event loop)."""
+    import hashlib
+    from src.core.browser import open_browser
+    from src.runner import Human
+
+    search_cfg = load_yaml("search.yaml")
+    human = Human(search_cfg.get("delays", {}))
+    if site == "linkedin":
+        from src.sites.linkedin import LinkedInAdapter
+        adapter = LinkedInAdapter(search_cfg, human)
+    else:
+        from src.sites.naukri import NaukriAdapter
+        adapter = NaukriAdapter(search_cfg, human)
+
+    with open_browser(site=site) as page:
+        adapter.ensure_logged_in(page)
+        ok, msg = adapter.sync_resume_to_profile(page, resume_path)
+
+    if ok:
+        try:
+            (DATA_DIR / f"{site}_profile_resume.txt").write_text(resume_path.name, "utf-8")
+            sig = hashlib.md5(resume_path.read_bytes()).hexdigest()[:12]
+            (DATA_DIR / f"{site}_profile_resume.sig").write_text(f"{resume_path.name}|{sig}", "utf-8")
+        except Exception:
+            pass
+    return ok, msg
+
+
+async def _handle_sync_site_resume(site: str):
+    if runner_manager.status != "idle":
+        return web.json_response(
+            {"success": False, "error": f"Browser engine is currently busy ({runner_manager.status})."},
+            status=409,
+        )
     profile = load_yaml("profile.yaml")
     resume_path_rel = profile.get("resume_path")
     if not resume_path_rel:
@@ -372,73 +416,31 @@ async def handle_sync_naukri_resume(request):
     if not resume_path.exists():
         return web.json_response({"error": f"Resume file {resume_path.name} not found"}, status=404)
 
+    runner_manager.status = "syncing_resume"
     try:
-        from src.sites.naukri import NaukriAdapter
-        from src.core.browser import open_browser
-        from src.runner import Human
-
-        search_cfg = load_yaml("search.yaml")
-        human = Human(search_cfg.get("delays", {}))
-        adapter = NaukriAdapter(search_cfg, human)
-
-        runner_manager.log(f"Synchronizing active document '{resume_path.name}' to your official Naukri profile...")
-        with open_browser(site="naukri") as page:
-            adapter.ensure_logged_in(page)
-            ok, msg = adapter.sync_resume_to_profile(page, resume_path)
-            if ok:
-                sync_cache_file = ROOT_DIR / "data" / "naukri_profile_resume.txt"
-                try:
-                    sync_cache_file.write_text(resume_path.name, "utf-8")
-                except Exception:
-                    pass
-                runner_manager.log(f"Naukri Profile synced: {msg}")
-                return web.json_response({"success": True, "message": msg})
-            else:
-                runner_manager.log(f"Naukri sync failed: {msg}")
-                return web.json_response({"success": False, "error": msg}, status=500)
+        runner_manager.log(f"Synchronizing active document '{resume_path.name}' to your official {site.capitalize()} profile...")
+        loop = asyncio.get_event_loop()
+        ok, msg = await loop.run_in_executor(None, _sync_resume_to_portal_worker, site, resume_path)
+        if ok:
+            runner_manager.log(f"{site.capitalize()} Profile synced: {msg}")
+            return web.json_response({"success": True, "message": msg})
+        runner_manager.log(f"{site.capitalize()} sync failed: {msg}")
+        return web.json_response({"success": False, "error": msg}, status=500)
     except Exception as e:
-        runner_manager.log(f"Naukri sync error: {e}")
+        runner_manager.log(f"{site.capitalize()} sync error: {e}")
         return web.json_response({"success": False, "error": str(e)}, status=500)
+    finally:
+        runner_manager.status = "idle"
+
+
+async def handle_sync_naukri_resume(request):
+    """Directly synchronizes and uploads the active resume to candidate's Naukri Profile."""
+    return await _handle_sync_site_resume("naukri")
 
 
 async def handle_sync_linkedin_resume(request):
     """Directly synchronizes and uploads the active resume to candidate's LinkedIn Profile / Application Settings."""
-    profile = load_yaml("profile.yaml")
-    resume_path_rel = profile.get("resume_path")
-    if not resume_path_rel:
-        return web.json_response({"error": "No resume is currently active"}, status=400)
-
-    resume_path = ROOT_DIR / resume_path_rel
-    if not resume_path.exists():
-        return web.json_response({"error": f"Resume file {resume_path.name} not found"}, status=404)
-
-    try:
-        from src.sites.linkedin import LinkedInAdapter
-        from src.core.browser import open_browser
-        from src.runner import Human
-
-        search_cfg = load_yaml("search.yaml")
-        human = Human(search_cfg.get("delays", {}))
-        adapter = LinkedInAdapter(search_cfg, human)
-
-        runner_manager.log(f"Synchronizing active document '{resume_path.name}' to your official LinkedIn settings...")
-        with open_browser(site="linkedin") as page:
-            adapter.ensure_logged_in(page)
-            ok, msg = adapter.sync_resume_to_profile(page, resume_path)
-            if ok:
-                sync_cache_file = ROOT_DIR / "data" / "linkedin_profile_resume.txt"
-                try:
-                    sync_cache_file.write_text(resume_path.name, "utf-8")
-                except Exception:
-                    pass
-                runner_manager.log(f"LinkedIn Profile synced: {msg}")
-                return web.json_response({"success": True, "message": msg})
-            else:
-                runner_manager.log(f"LinkedIn sync failed: {msg}")
-                return web.json_response({"success": False, "error": msg}, status=500)
-    except Exception as e:
-        runner_manager.log(f"LinkedIn sync error: {e}")
-        return web.json_response({"success": False, "error": str(e)}, status=500)
+    return await _handle_sync_site_resume("linkedin")
 
 
 async def handle_get_naukri_insights(request):
@@ -869,6 +871,9 @@ def create_app() -> web.Application:
 
     # Static files
     app.router.add_static("/static", STATIC_DIR)
+
+    # LinkedIn Referral Hub Website & APIs (/referrals)
+    register_referral_routes(app)
 
     return app
 
