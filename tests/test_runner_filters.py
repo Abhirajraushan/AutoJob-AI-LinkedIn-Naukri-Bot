@@ -1,5 +1,7 @@
 import unittest
 
+from src.core.matcher import Matcher
+from src.core.models import Job, JobDetail
 from src.runner import excluded_title, is_cyber_primary_resume, required_min_years, security_title_mismatch
 from src.web.resume_parser import suggest_roles
 
@@ -82,6 +84,33 @@ class TestSeniorityAndExperienceFilters(unittest.TestCase):
             self.assertNotIn("full stack", r.lower())
             self.assertNotIn("python developer", r.lower())
             self.assertTrue(any(k in r.lower() for k in ("security", "soc", "cyber")), f"Non-security role: {r}")
+
+    def test_matcher_small_skill_security_jds_not_capped_at_40(self):
+        m = Matcher(
+            {"skills": ["Cybersecurity", "SOC", "DLP", "Network Security"]},
+            "Cybersecurity SOC Netskope DLP TCP/IP",
+            llm=None,
+        )
+        d_two = JobDetail(
+            job=Job(site="linkedin", id="1", url="u", title="SOC Analyst", company="Co"),
+            description="Looking for SOC and Cybersecurity monitoring.",
+        )
+        score_two, _ = m.score(d_two)
+        self.assertGreaterEqual(score_two, 80)
+
+        d_one = JobDetail(
+            job=Job(site="linkedin", id="2", url="u", title="DLP Engineer", company="Co"),
+            description="Netskope DLP policy administration.",
+        )
+        score_one, _ = m.score(d_one)
+        self.assertGreaterEqual(score_one, 65)
+
+        d_half = JobDetail(
+            job=Job(site="linkedin", id="3", url="u", title="Cloud Security Analyst", company="Co"),
+            description="Requires Cybersecurity and Kubernetes.",
+        )
+        score_half, _ = m.score(d_half)
+        self.assertLess(score_half, 60)
 
 
 if __name__ == "__main__":

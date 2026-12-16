@@ -52,8 +52,10 @@ class Matcher:
         have = [w for w in wanted if w in mine]
         missing = [w for w in wanted if w not in mine]
         score = min(100, round(len(have) / min(len(wanted), 8) * 100))
-        if len(wanted) < 3:              # 1 matching skill out of 1 isn't evidence of fit ("Api Tester": REST)
-            score = min(score, 40)
+        if len(wanted) == 1:
+            score = min(score, 70 if len(have) == 1 else 40)
+        elif len(wanted) == 2:
+            score = min(score, 85 if len(have) == 2 else 50)
         reason = f"you have {len(have)}/{len(wanted)}: {', '.join(have[:6]) or 'none'}"
         if missing:
             reason += f" · missing: {', '.join(missing[:4])}"

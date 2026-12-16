@@ -44,6 +44,11 @@ SKILLS: dict[str, list[str]] = {
     "Nmap": [r"\bnmap\b"],
     "Metasploit": [r"metasploit"],
     "RBAC / IAM": [r"\brbac\b", r"\biam\b", r"identity\s*(?:and|&)\s*access"],
+    "DLP": [r"\bdlp\b", r"data\s*loss\s*prevention", r"netskope", r"symantec\s*dlp"],
+    "TCP/IP & Networking": [r"tcp\s*/\s*ip", r"\bdns\b", r"\bvpn\b", r"ssl\s*/\s*tls"],
+    "EDR / XDR / SOAR": [r"\bedr\b", r"\bxdr\b", r"\bsoar\b", r"crowdstrike", r"defender"],
+    "Cloud Security": [r"cloud\s*security", r"\bcspm\b", r"\bcnapp\b", r"zero\s*trust"],
+    "GRC & Compliance": [r"iso\s*27001", r"\bnist\b", r"\bsoc\s*2\b", r"\bpci\s*dss\b", r"\bgrc\b"],
     "Embedded / IoT Security": [r"\bzephyr\b", r"\brtos\b", r"\blora\b", r"\bble\b", r"iot\s*security"],
 }
 _COMPILED = {name: [re.compile(p, re.I) for p in pats] for name, pats in SKILLS.items()}

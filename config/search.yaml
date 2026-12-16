@@ -19,6 +19,12 @@ naukri:
   - keywords: network security engineer
     locations: *id001
     experience: 2
+  - keywords: security analyst
+    locations: *id001
+    experience: 2
+  - keywords: cyber security
+    locations: *id001
+    experience: 2
   departments: []
   work_mode: all
   job_age_days: 15
@@ -43,6 +49,12 @@ linkedin:
     locations:
     - India
   - keywords: network security engineer
+    locations:
+    - India
+  - keywords: security analyst
+    locations:
+    - India
+  - keywords: cyber security
     locations:
     - India
   experience_levels:
@@ -110,7 +122,7 @@ limits:
   daily_cap_by_site:
     linkedin: 250
     naukri: 250
-  min_match_score: 75
+  min_match_score: 60
   ask_low_match_software: true
 delays:
   action:
